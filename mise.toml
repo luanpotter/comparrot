@@ -19,3 +19,8 @@ run = "bun run build"
 description = "Install and run all checks; supports --fix"
 depends = ["install"]
 run = "bash scripts/check.sh"
+
+[tasks."check:package"]
+description = "Install and check that the packed library works in an empty project"
+depends = ["install"]
+run = "bun run check:package"

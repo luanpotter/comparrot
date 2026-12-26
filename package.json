@@ -39,6 +39,7 @@
 		"markdown": "markdownlint '**/*.md' --config .github/markdownlint.json --ignore-path .gitignore --ignore node_modules",
 		"markdown:fix": "bun run markdown --fix",
 		"no-yaml": "! find . -name node_modules -prune -o -name '*.yaml' -print | grep .",
+		"check:package": "bun scripts/check-package.ts",
 		"prepack": "bun run build"
 	},
 	"prettier": {
@@ -51,6 +52,7 @@
 		"@types/bun": "latest",
 		"markdownlint-cli": "^0.50.1",
 		"prettier": "^3.10.3",
+		"publint": "^0.3.25",
 		"typescript": "^7.1.2",
 		"vitest": "^5.1.2"
 	}
