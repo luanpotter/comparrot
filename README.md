@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/luanpotter/comparrot/main/docs/public/logo.svg" alt="" width="160" />
+</p>
+
 # comparrot
 
 [![CI](https://img.shields.io/github/actions/workflow/status/luanpotter/comparrot/ci.yml?branch=main&label=CI&style=flat-square)](https://github.com/luanpotter/comparrot/actions/workflows/ci.yml?query=branch%3Amain)
