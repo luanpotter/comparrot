@@ -1,6 +1,6 @@
 {
 	"name": "comparrot",
-	"version": "0.1.0",
+	"version": "0.0.1",
 	"description": "Clean and fully type-safe comparators, so you never have to repeat yourself.",
 	"keywords": [
 		"sort",
