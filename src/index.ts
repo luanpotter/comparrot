@@ -99,7 +99,7 @@ export const Comparing = {
 	/** Creates an order from a function that compares two values, smallest first. */
 	order: createOrder,
 
-	/** Alphabetical order, regardless of case and accents. */
+	/** Alphabetical order, like in a dictionary: `a`, `B`, `é`, `f` rather than `B`, `a`, `f`, `é`. */
 	text: createOrder<string>((a, b) => collator.compare(a, b)),
 
 	/** Accepts missing values and puts them first in both directions. */
