@@ -2,7 +2,7 @@
 
 import { describe, it } from 'vitest';
 
-import { Comparing } from '../src/index.js';
+import { Comparing, Ordering } from '../src/index.js';
 
 type Item = { name: string; score: number | null; nickname?: string; tags: string[] };
 
@@ -25,8 +25,15 @@ describe('types', () => {
 
 	it('rejects an order for another type of value', () => {
 		// @ts-expect-error text does not accept missing values by itself
-		Comparing.asc((item: Item) => item.nickname, Comparing.text);
+		Comparing.asc((item: Item) => item.nickname, Ordering.text());
 		// @ts-expect-error the score is not a string
-		Comparing.asc((item: Item) => item.score, Comparing.nullsLast(Comparing.text));
+		Comparing.asc((item: Item) => item.score, Ordering.nullsLast(Ordering.text()));
+	});
+
+	it('rejects a list that may not have all the values', () => {
+		// @ts-expect-error L is not in the list
+		Comparing.asc((size: 'S' | 'M' | 'L') => size, Ordering.list(['S', 'M']));
+		// @ts-expect-error it can be any string
+		Comparing.asc((item: Item) => item.name, Ordering.list(['S', 'M']));
 	});
 });

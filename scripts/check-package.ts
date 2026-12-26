@@ -15,22 +15,22 @@ import { $ } from 'bun';
 const ROOT = join(import.meta.dir, '..');
 
 const CONSUMER = `
-import { Comparing, type Comparable, type Comparator, type Order } from 'comparrot';
+import { Comparing, Ordering, type Comparable, type Comparator, type Order } from 'comparrot';
 
 type User = { name: string; score: number | null };
 
-const score: Order<Comparable | null | undefined> = Comparing.nullsLast();
+const score: Order<Comparable | null | undefined> = Ordering.nullsLast();
 const comparator: Comparator<User> = Comparing.by(
 	Comparing.desc(user => user.score, score),
-	Comparing.asc(user => user.name, Comparing.text),
+	Comparing.asc(user => user.name, Ordering.text()),
 );
 const users: User[] = [
-	{ name: 'cid', score: null },
+	{ name: 'cat', score: null },
 	{ name: 'Bob', score: 1 },
 	{ name: 'ana', score: 1 },
 ];
 const names = users.sort(comparator).map(user => user.name).join();
-if (names !== 'ana,Bob,cid') {
+if (names !== 'ana,Bob,cat') {
 	throw new Error('The packed library sorted the users wrong: ' + names);
 }
 `;

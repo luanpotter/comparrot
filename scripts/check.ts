@@ -4,7 +4,7 @@ import { join } from 'node:path';
 
 const ROOT = join(import.meta.dir, '..');
 
-const CHECKS = ['lint', 'type-check', 'test', 'markdown', 'prettier:check', 'no-yaml'];
+const CHECKS = ['lint', 'type-check', 'test', 'markdown', 'prettier:check', 'no-yaml', 'examples'];
 // Prettier goes before markdownlint, which can't wrap long lines itself
 const FIXES = ['lint:fix', 'prettier:fix', 'markdown:fix'];
 
