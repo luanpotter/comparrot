@@ -1,0 +1,25 @@
+---
+import { GITHUB, NPM } from '../links.ts';
+
+const BADGES = [
+	{
+		name: 'CI',
+		image: 'github/actions/workflow/status/luanpotter/comparrot/ci.yml?branch=main&label=CI&',
+		href: `${GITHUB}/actions/workflows/ci.yml?query=branch%3Amain`,
+	},
+	{ name: 'types', image: 'npm/types/comparrot?', href: NPM },
+	{ name: 'license', image: 'npm/l/comparrot?', href: `${GITHUB}/blob/main/LICENSE` },
+	{ name: 'npm', image: 'npm/v/comparrot?', href: NPM },
+	{ name: 'source', image: 'badge/source-luanpotter%2Fcomparrot-blue?', href: GITHUB },
+];
+---
+
+<p>
+	{
+		BADGES.map(({ name, image, href }) => (
+			<>
+				<a href={href}><img src={`https://img.shields.io/${image}style=flat-square`} alt={name} /></a>{' '}
+			</>
+		))
+	}
+</p>

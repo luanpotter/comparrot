@@ -1,0 +1,27 @@
+---
+import { version } from '../../../package.json';
+import Layout from '../layouts/Layout.astro';
+import { GITHUB, NPM } from '../links.ts';
+
+const frontmatter = { title: 'About', description: 'The version and credits of comparrot.' };
+---
+
+<Layout frontmatter={frontmatter}>
+	<p>
+		These docs were built from comparrot
+		<a href={`${NPM}/v/${version}`}>{version}</a>, by
+		<a href="https://github.com/luanpotter">@luanpotter</a>. It is free and
+		<a href={GITHUB}>open source</a>.
+	</p>
+	<h2>Credits</h2>
+	<ul>
+		<li>
+			<a href="https://github.com/luanpotter/drop-in">drop-in</a>, for the look of this site, with the
+			<a href="https://github.com/tonsky/font-writer">Writer</a> font
+		</li>
+		<li><a href="https://github.com/googlefonts/noto-emoji">Noto Emoji</a>, for the parrot of the logo</li>
+		<li>
+			<a href="https://astro.build">Astro</a> and <a href="https://pagefind.app">Pagefind</a>, for this site and its search
+		</li>
+	</ul>
+</Layout>

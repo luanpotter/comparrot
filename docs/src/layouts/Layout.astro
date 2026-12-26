@@ -1,0 +1,67 @@
+---
+import 'drop-in-css';
+import GitHub from '../icons/github.svg';
+import Npm from '../icons/npm.svg';
+import { GITHUB, NPM } from '../links.ts';
+import './layout.css';
+
+/** Astro passes these by itself for Markdown pages. */
+interface Props {
+	frontmatter: { title: string; description: string };
+}
+
+const { title, description } = Astro.props.frontmatter;
+
+const BASE = import.meta.env.BASE_URL;
+const ABOUT = `${BASE}about/`;
+
+const path = Astro.url.pathname;
+
+// search results link to pages with a query, a hash, or neither
+const labelCurrentPage = `
+	.pf-result-title:has(:is([href='${path}'], [href^='${path}?'], [href^='${path}#']))::after {
+		content: ' (this page)';
+		color: var(--pf-text-muted);
+	}
+`;
+---
+
+<!doctype html>
+<html lang="en" data-pf-theme="dark">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<meta name="description" content={description} />
+		<title>{title === 'comparrot' ? title : `${title} | comparrot`}</title>
+		<link rel="icon" type="image/svg+xml" href={`${BASE}favicon.svg`} />
+		{/* the search; Pagefind only creates these files on docs:build */}
+		<link rel="stylesheet" href={`${BASE}pagefind/pagefind-component-ui.css`} />
+		<script is:inline type="module" src={`${BASE}pagefind/pagefind-component-ui.js`}></script>
+		<style is:inline set:html={labelCurrentPage}></style>
+	</head>
+	<body>
+		<div id="root">
+			<menu>
+				<a href={BASE} class:list={{ active: path === BASE }}><span>comparrot</span></a>
+				<a href={ABOUT} class:list={{ active: path === ABOUT }}><span>about</span></a>
+				<a href={GITHUB}><GitHub aria-hidden="true" /> <span>github</span></a>
+				<a href={NPM}><Npm aria-hidden="true" /> <span>npm</span></a>
+				<pagefind-modal-trigger></pagefind-modal-trigger>
+			</menu>
+			<div class="columns">
+				<main>
+					<section data-pagefind-body>
+						<slot name="logo" />
+						<h1><slot name="title">{title}</slot></h1>
+						<slot />
+					</section>
+				</main>
+			</div>
+		</div>
+		<pagefind-config bundle-path={`${BASE}pagefind/`} highlight-param="highlight" excerpt-ellipsis="…"></pagefind-config>
+		<pagefind-modal reset-on-close></pagefind-modal>
+		<script>
+			import './search.ts';
+		</script>
+	</body>
+</html>

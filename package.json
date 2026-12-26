@@ -1,7 +1,7 @@
 {
 	"name": "comparrot",
 	"version": "0.1.0",
-	"description": "Clean and fully type-safe comparators, so you never have to repeat yourself.",
+	"description": "Clean and fully type-safe comparators for TypeScript, so you never have to repeat yourself.",
 	"keywords": [
 		"sort",
 		"comparator",
