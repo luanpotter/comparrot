@@ -30,7 +30,7 @@
 	],
 	"scripts": {
 		"build": "rm -rf dist/ && tsc --project tsconfig.build.json",
-		"test": "vitest run --passWithNoTests",
+		"test": "vitest run",
 		"lint": "bun lint --max-warnings 0",
 		"lint:fix": "bun run lint --fix",
 		"type-check": "tsc",

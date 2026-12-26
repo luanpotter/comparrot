@@ -1,0 +1,32 @@
+/** What must not compile. The type-check does the testing: it fails if a `@ts-expect-error` has no error under it. */
+
+import { describe, it } from 'vitest';
+
+import { Comparing } from '../src/index.js';
+
+type Item = { name: string; score: number | null; nickname?: string; tags: string[] };
+
+describe('types', () => {
+	it('rejects items that are not comparable', () => {
+		// @ts-expect-error an object has no natural order
+		Comparing.asc<Item>();
+		// @ts-expect-error neither does a missing value
+		Comparing.desc<number | null>();
+	});
+
+	it('rejects selected values that are not comparable, without an order', () => {
+		// @ts-expect-error the score can be null
+		Comparing.asc((item: Item) => item.score);
+		// @ts-expect-error the nickname can be undefined
+		Comparing.desc((item: Item) => item.nickname);
+		// @ts-expect-error an array has no natural order
+		Comparing.asc((item: Item) => item.tags);
+	});
+
+	it('rejects an order for another type of value', () => {
+		// @ts-expect-error text does not accept missing values by itself
+		Comparing.asc((item: Item) => item.nickname, Comparing.text);
+		// @ts-expect-error the score is not a string
+		Comparing.asc((item: Item) => item.score, Comparing.nullsLast(Comparing.text));
+	});
+});
