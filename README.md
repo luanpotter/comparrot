@@ -8,6 +8,7 @@
 [![types](https://img.shields.io/npm/types/comparrot?style=flat-square)](https://www.npmjs.com/package/comparrot)
 [![license](https://img.shields.io/npm/l/comparrot?style=flat-square)](LICENSE)
 [![npm](https://img.shields.io/npm/v/comparrot?style=flat-square)](https://www.npmjs.com/package/comparrot)
+[![docs](https://img.shields.io/badge/docs-luan.xyz-blue?style=flat-square)](https://luan.xyz/projects/comparrot/)
 
 Clean and fully type-safe comparators for TypeScript, so you never have to repeat yourself.
 

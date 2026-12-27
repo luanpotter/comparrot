@@ -14,6 +14,7 @@
 		"type": "git",
 		"url": "git+https://github.com/luanpotter/comparrot.git"
 	},
+	"homepage": "https://luan.xyz/projects/comparrot/",
 	"bugs": "https://github.com/luanpotter/comparrot/issues",
 	"type": "module",
 	"sideEffects": false,
