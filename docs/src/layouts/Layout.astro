@@ -8,15 +8,35 @@ import './layout.css';
 /** Astro passes these by itself for Markdown pages. */
 interface Props {
 	frontmatter: { title: string; description: string };
+	headings?: { depth: number; slug: string; text: string }[];
 }
 
-const { title, description } = Astro.props.frontmatter;
+const { frontmatter, headings = [] } = Astro.props;
+const { title, description } = frontmatter;
+const sections = headings.filter(({ depth }) => depth === 2);
 
 const BASE = import.meta.env.BASE_URL;
+const GUIDE = `${BASE}guide/`;
+const GUIDE_PAGES = [
+	{ href: `${GUIDE}getting-started/`, name: 'getting started' },
+	{ href: `${GUIDE}ordering/`, name: 'ordering' },
+];
+
 const EXAMPLES = `${BASE}examples/`;
-const ABOUT =`${BASE}about/`;
+const REFERENCE = `${BASE}reference/`;
+const ABOUT = `${BASE}about/`;
 
 const path = Astro.url.pathname;
+const isGuide = path.startsWith(GUIDE);
+const isReference = path === REFERENCE;
+
+const getNavPages = () => {
+	if (isGuide) return GUIDE_PAGES;
+	if (isReference) return [{ href: REFERENCE, name: 'reference' }];
+	if (path === EXAMPLES) return [{ href: EXAMPLES, name: 'examples' }];
+	return [];
+};
+const navPages = getNavPages();
 
 // search results link to pages with a query, a hash, or neither
 const labelCurrentPage = `
@@ -44,13 +64,33 @@ const labelCurrentPage = `
 		<div id="root">
 			<menu>
 				<a href={BASE} class:list={{ active: path === BASE }}><span>comparrot</span></a>
+				<a href={GUIDE_PAGES[0].href} class:list={{ active: isGuide }}><span>guide</span></a>
 				<a href={EXAMPLES} class:list={{ active: path === EXAMPLES }}><span>examples</span></a>
-				<a href={ABOUT}class:list={{ active: path === ABOUT }}><span>about</span></a>
+				<a href={REFERENCE} class:list={{ active: isReference }}><span>reference</span></a>
+				<a href={ABOUT} class:list={{ active: path === ABOUT }}><span>about</span></a>
 				<a href={GITHUB}><GitHub aria-hidden="true" /> <span>github</span></a>
 				<a href={NPM}><Npm aria-hidden="true" /> <span>npm</span></a>
 				<pagefind-modal-trigger></pagefind-modal-trigger>
 			</menu>
 			<div class="columns">
+				{
+					navPages.length > 0 && (
+						<nav>
+							{navPages.map(({ href, name }) => (
+								<>
+									<a href={href} class:list={{ active: href === path }}>
+										{name}
+									</a>
+									{href === path && sections.map(({ slug, text }) => (
+										<a href={`#${slug}`} class="section">
+											{isReference ? text : text.toLowerCase()}
+										</a>
+									))}
+								</>
+							))}
+						</nav>
+					)
+				}
 				<main>
 					<section data-pagefind-body>
 						<slot name="logo" />

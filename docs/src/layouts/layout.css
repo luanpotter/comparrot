@@ -45,6 +45,8 @@ nav {
 	gap: 4px;
 	padding: 16px;
 	flex: 0 0 14.5rem;
+	/* the default is justified, which stretches the names that need two lines */
+	text-align: left;
 	/* stays in view too, below the menu */
 	align-self: flex-start;
 	position: sticky;

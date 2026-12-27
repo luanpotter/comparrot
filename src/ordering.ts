@@ -4,9 +4,9 @@ type Missing = null | undefined;
 
 interface MissingPlacement {
 	/** Compares the other values by their natural order. */
-	(): Order<Comparable | Missing>;
+	(): Order<Comparable | null | undefined>;
 	/** Compares the other values by the given order. */
-	<V>(order: Order<V>): Order<V | Missing>;
+	<V>(order: Order<V>): Order<V | null | undefined>;
 }
 
 const createOrder = <V>(compare: Comparator<V>): Order<V> => {
@@ -60,26 +60,36 @@ const defaultTextOrder = createTextOrder();
  * users.sort(Comparing.desc(user => user.score, Ordering.nullsLast()));
  */
 export const Ordering = {
-	/** Creates an order from a function that compares two values, smallest first. */
+	/** Creates an order from a function that compares two values, smallest first. `desc` is the reverse of it. */
 	from: createOrder,
 
 	/**
-	 * The order of the given list, e.g. `['S', 'M', 'L']`. It must have all the possible values; if they are not known,
-	 * use `list<string>`, which treats the ones that are not listed as the largest.
+	 * The order of the given list, from smallest to largest, e.g. `['S', 'M', 'L']`. Leaving out a possible value is a
+	 * compile error.
+	 *
+	 * If you don't know all the possible values, use `list<string>`. The ones that are not listed count as the largest, so
+	 * they go last in `asc` and first in `desc`.
 	 */
 	list: createListOrder,
 
 	/**
 	 * Alphabetical order, like in a dictionary: `a`, `B`, `é`, `f` rather than `B`, `a`, `f`, `é`.
-	 * Uses the default locale of the runtime, unless given another one. The options are the ones of `Intl.Collator`.
+	 * Accents, and then case, only matter between texts that are otherwise the same.
+	 *
+	 * Uses the locale of the runtime, which can differ between a server and a browser, unless given another one. The
+	 * options are the ones of `Intl.Collator`.
 	 */
 	text: (locale?: Intl.LocalesArgument, options?: Intl.CollatorOptions): Order<string> => {
 		return locale === undefined && options === undefined ? defaultTextOrder : createTextOrder(locale, options);
 	},
 
-	/** Accepts missing values and puts them first in both directions. */
+	/**
+	 * Accepts `null` and `undefined`, and puts them first in both directions.
+	 *
+	 * If the items of the array are themselves `undefined`, as in `[3, undefined, 1]`, JavaScript always puts those last.
+	 */
 	nullsFirst: createMissingPlacement(true),
 
-	/** Accepts missing values and puts them last in both directions. */
+	/** Accepts `null` and `undefined`, and puts them last in both directions. */
 	nullsLast: createMissingPlacement(false),
 };

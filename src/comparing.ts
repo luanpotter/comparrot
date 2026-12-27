@@ -54,7 +54,10 @@ export const Comparing = {
 	/** The same as `asc` or `desc`, for a direction that is only known at runtime, such as in a sortable table. */
 	to: compareTo,
 
-	/** Uses each comparator in turn, until one of them tells the items apart. */
+	/**
+	 * Uses each comparator in turn, until one of them tells the items apart.
+	 * Items that are equal in all of them keep the order they had.
+	 */
 	by: <T>(...comparators: Comparator<T>[]): Comparator<T> => {
 		return (a, b) => {
 			for (const comparator of comparators) {
