@@ -1,7 +1,17 @@
 import { natural } from './ordering.js';
-import type { Comparable, Comparator, Order } from './types.js';
+import type { Comparable, Comparator, Direction, Order } from './types.js';
 
-interface Direction {
+interface CompareTo {
+	/** Compares the items themselves. */
+	<T extends Comparable>(direction: Direction): Comparator<T>;
+	/** Compares a value selected from each item by its natural order. */
+	<T>(direction: Direction, select: (item: T) => Comparable): Comparator<T>;
+	/** Compares a value selected from each item by the given order. */
+	<T, V>(direction: Direction, select: (item: T) => V, order: Order<V>): Comparator<T>;
+}
+
+/** The same as `CompareTo`, for a direction that is already set. */
+interface Compare {
 	/** Compares the items themselves. */
 	<T extends Comparable>(): Comparator<T>;
 	/** Compares a value selected from each item by its natural order. */
@@ -10,13 +20,18 @@ interface Direction {
 	<T, V>(select: (item: T) => V, order: Order<V>): Comparator<T>;
 }
 
-const createDirection = (direction: keyof Order<unknown>): Direction => {
-	return <T, V>(select?: (item: T) => V, order?: Order<V>): Comparator<T> => {
-		// without a `select` or `order`, the values are always `Comparable` (see `Direction`)
-		const getValue = select ?? ((item: T) => item as unknown as V);
-		const compare = (order ?? natural)[direction] as Comparator<V>;
-		return (a, b) => compare(getValue(a), getValue(b));
-	};
+const createComparator = <T, V>(direction: Direction, select?: (item: T) => V, order?: Order<V>): Comparator<T> => {
+	// without a `select` or `order`, the values are always `Comparable` (see `CompareTo`)
+	const getValue = select ?? ((item: T) => item as unknown as V);
+	const compare = (order ?? natural)[direction] as Comparator<V>;
+	return (a, b) => compare(getValue(a), getValue(b));
+};
+
+// only allows the combinations of arguments that are safe
+const compareTo: CompareTo = createComparator;
+
+const createDirection = (direction: Direction): Compare => {
+	return <T, V>(select?: (item: T) => V, order?: Order<V>) => createComparator(direction, select, order);
 };
 
 /**
@@ -35,6 +50,9 @@ export const Comparing = {
 
 	/** Largest first. */
 	desc: createDirection('desc'),
+
+	/** The same as `asc` or `desc`, for a direction that is only known at runtime, such as in a sortable table. */
+	to: compareTo,
 
 	/** Uses each comparator in turn, until one of them tells the items apart. */
 	by: <T>(...comparators: Comparator<T>[]): Comparator<T> => {

@@ -27,17 +27,25 @@ Pass a `Comparator` to the native `sort`, or to `toSorted` (Node 20+) to get a s
 import { Comparing, Ordering } from 'comparrot';
 
 const users = [
-  { name: 'bob', score: 7 },
-  { name: 'Cat', score: null },
-  { name: 'Ana', score: 7 },
-  { name: 'dan', score: 9 },
+  { name: 'bob', score: 7, joined: new Date('2026-03-01'), roles: ['editor'] },
+  { name: 'Cat', score: null, joined: new Date('2026-01-01'), roles: ['viewer'] },
+  { name: 'Ana', score: 7, joined: new Date('2026-04-01'), roles: ['editor', 'admin'] },
+  { name: 'dan', score: 9, joined: new Date('2026-02-01'), roles: ['editor'] },
 ];
 
-// by one value
+// by one value: earliest first
+users.sort(Comparing.asc(user => user.joined));
+// > Cat, dan, bob, Ana
+
+// by something computed: admins first; otherwise stable
+users.sort(Comparing.desc(user => user.roles.includes('admin')));
+// > Ana, Cat, dan, bob
+
+// in a specific order: alphabetical, regardless of case
 users.sort(Comparing.asc(user => user.name, Ordering.text()));
 // > Ana, bob, Cat, dan
 
-// by several: highest score first, then by name
+// by several values: highest score first, then by name
 users.sort(
   Comparing.by(
     Comparing.desc(user => user.score, Ordering.nullsLast()),
@@ -45,20 +53,31 @@ users.sort(
   ),
 );
 // > dan, Ana, bob, Cat
-
-// or the items themselves
-const numbers = [10, 1, 2];
-numbers.sort(Comparing.asc());
-// > 1, 2, 10
 ```
 
 Strings, numbers, booleans and dates can be compared as they are. Anything else, including a value that can be `null` or
 `undefined`, is a compile error until you say how to order it. The types can't catch `NaN` and invalid dates, which have
 no order, so filter them out first.
 
+## Direction
+
+`asc` is smallest first, and `desc` is largest first. When you only know which one at runtime, such as in a table that
+is sorted by clicking on its headers, use `to`:
+
+```ts
+import { Comparing, type Direction, Ordering } from 'comparrot';
+
+type User = { name: string; score: number | null };
+
+const sortByScore = (users: User[], direction: Direction) =>
+  users.sort(Comparing.to(direction, user => user.score, Ordering.nullsLast()));
+```
+
+`Direction` is just `'asc' | 'desc'`. The users without a score stay last in both.
+
 ## Ordering
 
-`Comparing` picks what to compare. `Ordering` is how to compare it, as the second argument of `asc` and `desc`:
+`Comparing` picks what to compare. `Ordering` is how to compare it, as the last argument of `asc`, `desc`, and `to`:
 
 | Order                            | What it does                                                         |
 | -------------------------------- | -------------------------------------------------------------------- |
@@ -93,7 +112,10 @@ files.sort(Comparing.asc(file => file, Ordering.text('en', { numeric: true })));
 This works for any value you select, such as `user.score`. The one exception is when the items of the array are
 themselves `undefined`, as in `[3, undefined, 1]`: JavaScript always puts those last, even with `nullsFirst`.
 
-### Lists
+### By List Index
+
+For values with an order of their own, such as sizes or priorities, use `Ordering.list` with them from smallest to
+largest:
 
 ```ts
 import { Comparing, Ordering } from 'comparrot';

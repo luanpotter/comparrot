@@ -23,6 +23,20 @@ describe('types', () => {
 		Comparing.asc((item: Item) => item.tags);
 	});
 
+	it('rejects the same with a direction', () => {
+		// @ts-expect-error an object has no natural order
+		Comparing.to<Item>('asc');
+		// @ts-expect-error the score can be null
+		Comparing.to('asc', (item: Item) => item.score);
+		// @ts-expect-error text does not accept missing values by itself
+		Comparing.to('asc', (item: Item) => item.nickname, Ordering.text());
+	});
+
+	it('rejects an unknown direction', () => {
+		// @ts-expect-error it is neither asc nor desc
+		Comparing.to('up', (item: Item) => item.name);
+	});
+
 	it('rejects an order for another type of value', () => {
 		// @ts-expect-error text does not accept missing values by itself
 		Comparing.asc((item: Item) => item.nickname, Ordering.text());

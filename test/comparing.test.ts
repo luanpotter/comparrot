@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { type Comparator, Comparing, Ordering } from '../src/index.js';
+import { type Comparator, Comparing, type Direction, Ordering } from '../src/index.js';
 import { ana, bob, cat, dan, type Item, items } from './fixtures.js';
 
 describe('asc and desc', () => {
@@ -20,6 +20,25 @@ describe('asc and desc', () => {
 	it('compares a selected value', () => {
 		expect(items.toSorted(Comparing.asc(item => item.name))).toEqual([ana, bob, cat, dan]);
 		expect(items.toSorted(Comparing.desc(item => item.name))).toEqual([dan, cat, bob, ana]);
+	});
+});
+
+describe('to', () => {
+	it('compares the items themselves', () => {
+		expect([10, 1, 2].toSorted(Comparing.to('asc'))).toEqual([1, 2, 10]);
+		expect([10, 1, 2].toSorted(Comparing.to('desc'))).toEqual([10, 2, 1]);
+	});
+
+	it('compares a selected value', () => {
+		expect(items.toSorted(Comparing.to('asc', item => item.name))).toEqual([ana, bob, cat, dan]);
+		expect(items.toSorted(Comparing.to('desc', item => item.name))).toEqual([dan, cat, bob, ana]);
+	});
+
+	it('compares by the given order', () => {
+		const sort = (direction: Direction) =>
+			items.toSorted(Comparing.to(direction, item => item.score, Ordering.nullsLast()));
+		expect(sort('asc')).toEqual([dan, ana, cat, bob]);
+		expect(sort('desc')).toEqual([cat, dan, ana, bob]);
 	});
 });
 

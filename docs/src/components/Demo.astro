@@ -1,0 +1,112 @@
+---
+/** A table that is sorted by clicking on its headers, showing the code that does it. */
+---
+
+<table id="demo-table">
+	<thead><tr></tr></thead>
+	<tbody></tbody>
+</table>
+<pre class="demo-code"><code id="demo-code" aria-live="polite"></code></pre>
+
+<style>
+	.demo-code {
+		/* room for two comparators, so that the page doesn't jump while clicking */
+		min-height: 10rem;
+		overflow-x: auto;
+		/* the same as the highlighted code blocks */
+		background: #1d2021;
+	}
+</style>
+
+<script>
+	import { type Comparator, Comparing, type Direction, Ordering } from 'comparrot';
+
+	type User = { name: string; score: number | null; plan: 'free' | 'pro' | 'team' };
+	type Column = {
+		name: keyof User;
+		/** What comes after the direction, as shown in the code. */
+		code: string;
+		compare: (direction: Direction) => Comparator<User>;
+	};
+
+	const COLUMNS: Column[] = [
+		{
+			name: 'name',
+			code: 'user => user.name, Ordering.text()',
+			compare: direction => Comparing.to(direction, user => user.name, Ordering.text()),
+		},
+		{
+			name: 'score',
+			code: 'user => user.score, Ordering.nullsLast()',
+			compare: direction => Comparing.to(direction, user => user.score, Ordering.nullsLast()),
+		},
+		{
+			name: 'plan',
+			code: "user => user.plan, Ordering.list(['free', 'pro', 'team'])",
+			compare: direction => Comparing.to(direction, user => user.plan, Ordering.list(['free', 'pro', 'team'])),
+		},
+	];
+
+	const USERS: User[] = [
+		{ name: 'bob', score: 7, plan: 'team' },
+		{ name: 'Élio', score: 9, plan: 'free' },
+		{ name: 'Cat', score: null, plan: 'pro' },
+		{ name: 'Ana', score: 7, plan: 'free' },
+		{ name: 'fay', score: 9, plan: 'team' },
+		{ name: 'Dan', score: 3, plan: 'pro' },
+	];
+
+	const ARROWS = { asc: '↑', desc: '↓' };
+
+	const table = document.querySelector<HTMLTableElement>('#demo-table')!;
+	const code = document.querySelector('#demo-code')!;
+
+	// the last two columns that were clicked, most recent first; starts with ties, so that both matter
+	let sorts: { column: Column; direction: Direction }[] = [
+		{ column: COLUMNS[1]!, direction: 'desc' },
+		{ column: COLUMNS[0]!, direction: 'asc' },
+	];
+
+	const sortBy = (column: Column) => {
+		const [latest] = sorts;
+		const direction = latest?.column === column && latest.direction === 'asc' ? 'desc' : 'asc';
+		const others = sorts.filter(sort => sort.column !== column);
+		sorts = [{ column, direction }, ...others.slice(0, 1)];
+		show();
+	};
+
+	const headers = COLUMNS.map(column => {
+		const header = document.createElement('th');
+		const button = document.createElement('button');
+		button.addEventListener('click', () => sortBy(column));
+		header.append(button);
+		return { column, header, button };
+	});
+
+	const createRow = (user: User) => {
+		const row = document.createElement('tr');
+		for (const { name } of COLUMNS) {
+			row.insertCell().textContent = String(user[name]);
+		}
+		return row;
+	};
+
+	const writeCode = () => {
+		const comparators = sorts.map(({ column, direction }) => `    Comparing.${direction}(${column.code}),\n`);
+		return `users.sort(\n  Comparing.by(\n${comparators.join('')}  ),\n);`;
+	};
+
+	const show = () => {
+		for (const { column, header, button } of headers) {
+			const direction = sorts.find(sort => sort.column === column)?.direction;
+			button.textContent = `${column.name} ${direction ? ARROWS[direction] : '↕'}`;
+			header.ariaSort = direction && sorts[0]?.column === column ? `${direction}ending` : 'none';
+		}
+		const users = USERS.toSorted(Comparing.by(...sorts.map(({ column, direction }) => column.compare(direction))));
+		table.tBodies[0]!.replaceChildren(...users.map(createRow));
+		code.textContent = writeCode();
+	};
+
+	table.tHead!.rows[0]!.append(...headers.map(({ header }) => header));
+	show();
+</script>
